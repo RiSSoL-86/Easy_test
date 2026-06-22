@@ -1,6 +1,8 @@
+from types import TracebackType
+
 import pytest
 
-import services.speed_meter as speed_meter_module
+from core import http_clients
 from services.speed_meter import SpeedMeterService
 
 
@@ -9,15 +11,26 @@ def test_measure_sends_sequential_requests_and_formats_report(
 ) -> None:
     calls: list[str] = []
 
-    class FakeDownloadRepository:
-        def __init__(self, client: object) -> None:
-            self._client = client
+    class FakeClientRepository:
+        def __enter__(self) -> "FakeClientRepository":
+            return self
+
+        def __exit__(
+            self,
+            exc_type: type[BaseException] | None,
+            exc_value: BaseException | None,
+            traceback: TracebackType | None,
+        ) -> None:
+            pass
 
         def download(self, url: str) -> tuple[float, int]:
             calls.append(url)
             return 0.5, 1024 * 1024
 
-    monkeypatch.setattr(speed_meter_module, "DownloadRepository", FakeDownloadRepository)
+    def fake_httpx() -> FakeClientRepository:
+        return FakeClientRepository()
+
+    monkeypatch.setattr(http_clients, "httpx", fake_httpx)
 
     report = SpeedMeterService().measure("https://example.com/heavy-image.jpg", 3)
 

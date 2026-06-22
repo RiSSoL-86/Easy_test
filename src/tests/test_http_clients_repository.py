@@ -1,5 +1,6 @@
-from core.download_repository import DownloadRepository
+from core import http_clients
 from core.http_clients.base import BaseClient
+from core.http_clients.httpx import HttpxClient
 
 
 class FakeClient(BaseClient):
@@ -20,18 +21,7 @@ class FakeClient(BaseClient):
         self.closed = True
 
 
-def test_download_repository_delegates_to_client() -> None:
-    """Repository calls client."""
-    client = FakeClient()
-    repository = DownloadRepository(client)
-
-    result = repository.download("https://example.com/file.jpg")
-
-    assert result == (0.25, 512)
-    assert client.urls == ["https://example.com/file.jpg"]
-
-
-def test_base_client_context_manager_closes_client() -> None:
+def test_base_client_repository_context_manager_closes_client() -> None:
     """Context manager closes client."""
     client = FakeClient()
 
@@ -40,3 +30,13 @@ def test_base_client_context_manager_closes_client() -> None:
         assert client.closed is False
 
     assert client.closed is True
+
+
+def test_httpx_factory_returns_httpx_client_repository() -> None:
+    """Factory returns httpx repository."""
+    client = http_clients.httpx()
+
+    try:
+        assert isinstance(client, HttpxClient)
+    finally:
+        client.close()

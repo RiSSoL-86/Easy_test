@@ -1,12 +1,15 @@
 from abc import ABC, abstractmethod
-from types import TracebackType
-from typing import Self
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import TracebackType
+    from typing import Self
 
 
 class BaseClient(ABC):
     """Download client interface."""
 
-    def __enter__(self) -> Self:
+    def __enter__(self) -> "Self":
         """Enter client context."""
         return self
 
@@ -14,7 +17,7 @@ class BaseClient(ABC):
         self,
         exc_type: type[BaseException] | None,
         exc_value: BaseException | None,
-        traceback: TracebackType | None,
+        traceback: "TracebackType | None",
     ) -> None:
         """Close client context."""
         self.close()

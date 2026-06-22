@@ -1,7 +1,6 @@
 from typing import final
 
 from core import http_clients
-from core.download_repository import DownloadRepository
 from core.helpers import format_result
 
 
@@ -20,9 +19,8 @@ class SpeedMeterService:
         total_downloaded_bytes = 0
 
         with http_clients.httpx() as client:
-            repository = DownloadRepository(client)
             for _ in range(request_count):
-                elapsed_seconds, downloaded_bytes = repository.download(image_url)
+                elapsed_seconds, downloaded_bytes = client.download(image_url)
                 total_elapsed_seconds += elapsed_seconds
                 total_downloaded_bytes += downloaded_bytes
 
